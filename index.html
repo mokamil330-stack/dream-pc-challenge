@@ -1,837 +1,425 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dream Editing PC Challenge - Video Generator</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #090d16;
-      --bg-card: rgba(255, 255, 255, 0.06);
-      --gold-1: #ffd700;
-      --gold-2: #ff9d00;
-      --cyan: #38bdf8;
-      --text-main: #ffffff;
-      --text-muted: #94a3b8;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Poppins', sans-serif;
-    }
-
-    body {
-      background: #04060b;
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 24px;
-      padding: 16px;
-    }
-
-    /* 9:16 Reels / Shorts Canvas */
-    .stage-wrapper {
-      position: relative;
-      width: 390px;
-      height: 693px; /* Exact 9:16 ratio */
-      background: radial-gradient(circle at 50% 20%, #162038 0%, #090d16 65%, #05070c 100%);
-      border-radius: 24px;
-      overflow: hidden;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 215, 0, 0.25);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 18px 18px 16px 18px;
-      user-select: none;
-    }
-
-    /* Fullscreen Clean Record Mode */
-    body.record-mode {
-      padding: 0;
-      background: #000;
-    }
-    body.record-mode .control-panel {
-      display: none !important;
-    }
-    body.record-mode .stage-wrapper {
-      width: 100vw;
-      height: 100vh;
-      max-width: 56.25vh;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    /* Ambient Bokeh Particles */
-    .particles {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-    .particle {
-      position: absolute;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 215, 0, 0.35), transparent 70%);
-      animation: floatUp linear infinite;
-    }
-    @keyframes floatUp {
-      0% { transform: translateY(105%) scale(0.8); opacity: 0; }
-      30% { opacity: 0.7; }
-      100% { transform: translateY(-20%) scale(1.2); opacity: 0; }
-    }
-
-    /* Top Header Zone */
-    .header-zone {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      margin-top: 6px;
-    }
-    .day-pill {
-      display: inline-block;
-      padding: 5px 22px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1.5px solid var(--gold-1);
-      box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-    .day-pill span {
-      color: var(--gold-1);
-    }
-    .goal-title {
-      margin-top: 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      color: #e2e8f0;
-      text-transform: uppercase;
-    }
-    .pc-badge {
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
-      color: #090d16;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 900;
-    }
-
-    /* Progress Section */
-    .progress-zone {
-      position: relative;
-      z-index: 2;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 10px 14px;
-      text-align: center;
-      backdrop-filter: blur(6px);
-    }
-    .collected-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: var(--text-muted);
-    }
-    .collected-amount {
-      font-size: 30px;
-      font-weight: 900;
-      line-height: 1.15;
-      background: linear-gradient(90deg, #ffffff 20%, #ffd700 80%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin: 2px 0 8px 0;
-    }
-    .bar-track {
-      width: 100%;
-      height: 14px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      border: 1px solid rgba(255, 215, 0, 0.4);
-      overflow: hidden;
-      position: relative;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f59e0b, #ffd700, #fef08a);
-      border-radius: 999px;
-      box-shadow: 0 0 14px rgba(255, 215, 0, 0.8);
-      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .bar-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      margin-top: 6px;
-      color: #cbd5e1;
-    }
-    .bar-meta strong {
-      color: var(--gold-1);
-    }
-
-    /* Center Main Stage */
-    .main-stage {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 8px;
-      margin: 8px 0;
-      overflow: hidden;
-    }
-
-    .top-supporter-box {
-      background: linear-gradient(135deg, #f59e0b 0%, #ffd700 50%, #d97706 100%);
-      color: #0f172a;
-      border-radius: 16px;
-      padding: 10px 14px;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.35);
-      transform: scale(0.92);
-      opacity: 0;
-      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    .top-supporter-box.visible {
-      transform: scale(1);
-      opacity: 1;
-    }
-    .top-tag {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-    .top-name {
-      font-size: 20px;
-      font-weight: 900;
-      margin-top: 1px;
-    }
-    .top-amt {
-      font-size: 18px;
-      font-weight: 800;
-      background: rgba(15, 23, 42, 0.14);
-      display: inline-block;
-      padding: 1px 12px;
-      border-radius: 999px;
-      margin-top: 2px;
-    }
-
-    .supporters-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 195px;
-      overflow: hidden;
-    }
-    .supporter-card {
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 11px;
-      padding: 7px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13.5px;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-    .supporter-card .amt {
-      color: #059669;
-      font-weight: 800;
-    }
-    @keyframes popIn {
-      0% { opacity: 0; transform: translateY(14px) scale(0.92); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* Scene Banner Caption */
-    .scene-caption {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: #fde68a;
-      min-height: 18px;
-      letter-spacing: 0.3px;
-    }
-
-    /* Bottom Engagement Zone (QR + Avatar) */
-    .bottom-zone {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 10px;
-      padding-right: 26px; /* Safe margin for Shorts/Reels right icons */
-    }
-
-    .qr-card {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 7px;
-      width: 126px;
-      text-align: center;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
-      border: 2px solid var(--gold-1);
-      animation: pulseBorder 2.2s infinite;
-    }
-    @keyframes pulseBorder {
-      0%, 100% { box-shadow: 0 0 12px rgba(255, 215, 0, 0.35); }
-      50% { box-shadow: 0 0 24px rgba(255, 215, 0, 0.85); }
-    }
-    .qr-header {
-      background: #0f172a;
-      color: #ffd700;
-      font-size: 9.5px;
-      font-weight: 800;
-      padding: 3px 6px;
-      border-radius: 7px;
-      margin-bottom: 5px;
-    }
-    .qr-card img {
-      width: 106px;
-      height: 106px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-      border-radius: 6px;
-    }
-
-    /* Animated SVG Character */
-    .avatar-box {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      position: relative;
-    }
-    .speech-bubble {
-      background: rgba(255, 255, 255, 0.95);
-      color: #0f172a;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 12px;
-      margin-bottom: 4px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      white-space: nowrap;
-    }
-    .avatar-svg {
-      width: 145px;
-      height: 145px;
-      animation: idleBounce 2.4s ease-in-out infinite;
-    }
-    @keyframes idleBounce {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
-
-    /* Control Panel (Editor Side) */
-    .control-panel {
-      width: 390px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 20px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .control-panel h2 {
-      font-size: 17px;
-      color: var(--gold-1);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    label {
-      display: block;
-      font-size: 11.5px;
-      color: #94a3b8;
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-    input, textarea {
-      width: 100%;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #fff;
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 13px;
-      outline: none;
-    }
-    input:focus, textarea:focus {
-      border-color: var(--gold-1);
-    }
-    textarea {
-      min-height: 115px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    button {
-      flex: 1;
-      padding: 10px 12px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s;
-    }
-    button:active { transform: scale(0.97); }
-    .btn-play {
-      background: linear-gradient(135deg, #ffd700, #f59e0b);
-      color: #090d16;
-    }
-    .btn-record {
-      background: #38bdf8;
-      color: #090d16;
-    }
-    .btn-save {
-      background: #10b981;
-      color: #fff;
-    }
-    .hint {
-      font-size: 11px;
-      color: #64748b;
-      line-height: 1.4;
-    }
-
-    /* Exit Record Floating Button (only appears on hover in record mode) */
-    .exit-record {
-      display: none;
-      position: fixed;
-      top: 10px;
-      right: 10px;
-      z-index: 999;
-      background: rgba(15, 23, 42, 0.75);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 11px;
-      opacity: 0.25;
-    }
-    .exit-record:hover { opacity: 1; }
-    body.record-mode .exit-record { display: block; }
-
-    @media (max-width: 840px) {
-      body { flex-direction: column; }
-      .control-panel { width: 390px; max-width: 95vw; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dream PC Challenge – Reel Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#050b1e;--navy2:#0b1636;--gold:#ffc83d;--cyan:#22d3ee;--white:#f5f8ff;--mute:#8fa0c7;--line:rgba(255,255,255,.12);--bad:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--navy);color:var(--white);font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:600;background:var(--cyan);color:#021018}
+button.alt{background:rgba(255,255,255,.1);color:var(--white)}button.gold{background:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#app{display:flex;flex-direction:column;height:100%}
+#topbar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--navy2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#topbar b{margin-right:auto;font-size:15px}
+.tab.on{background:var(--gold)}
+#viewReel{flex:1;display:flex;flex-direction:column;min-height:0}
+#toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px}
+.chip{font-size:12px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--mute)}
+.chip.ok{color:var(--ok)}.chip.bad{color:var(--bad)}.chip.warn{color:var(--gold)}
+#toolbar label{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
+#stageWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+#box{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 0 60px rgba(34,211,238,.18)}
+#viewSet{display:none;flex:1;overflow:auto;padding:16px;max-width:900px;width:100%;margin:0 auto}
+body.settings #viewSet{display:block}body.settings #viewReel{display:none}
+.panel{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:16px;margin-bottom:10px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel label{display:block;font-size:12px;color:var(--mute)}
+input[type=text],input[type=url],input[type=password],input[type=number],input[type=date],select{width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#050b1e;color:var(--white);font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+ol.flow{padding-left:20px;font-size:14px;line-height:1.8;color:var(--mute)}
+#qrPrev{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:10px;margin-top:6px;display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:99}
+#toast.on{opacity:1}
+/* ===== Record mode ===== */
+#exitRec{display:none}
+body.rec #topbar,body.rec #toolbar,body.rec #viewSet{display:none!important}
+body.rec #viewReel{display:flex!important}
+body.rec,body.rec html{overflow:hidden}
+body.rec #stageWrap{position:fixed;inset:0;padding:0;background:#02050f;z-index:50}
+body.rec #box{border-radius:0;box-shadow:none}
+body.rec #exitRec{display:block;position:fixed;top:10px;right:10px;z-index:60;opacity:.35;background:#000a;color:#fff}
+body.rec.hideexit #exitRec{opacity:0}
+/* ===== Reel (1080x1920 design) ===== */
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;
+ background:radial-gradient(ellipse at 20% 0%,#10245a 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#0a3a4d 0%,transparent 50%),linear-gradient(180deg,#050b1e,#02040c)}
+#fx{position:absolute;inset:0}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);animation:pulse 5s ease-in-out infinite}
+.g1{width:600px;height:600px;left:-200px;top:380px;background:rgba(34,211,238,.18)}
+.g2{width:560px;height:560px;right:-180px;top:1080px;background:rgba(255,200,61,.16);animation-delay:2s}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.6}}
+#content{position:absolute;inset:0;padding:56px 60px 48px;display:flex;flex-direction:column;gap:22px}
+.rv{opacity:0;transform:translateY(40px) scale(.97);transition:opacity .6s,transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.rv.show{opacity:1;transform:none}
+#head{text-align:center}
+#dayPill{display:inline-block;padding:10px 40px;border-radius:99px;font-size:46px;font-weight:800;letter-spacing:4px;color:#021018;background:linear-gradient(90deg,var(--gold),#ffe08a)}
+#rTitle{margin-top:20px;font-size:84px;line-height:1.02;font-weight:900;text-transform:uppercase;letter-spacing:-1px;background:linear-gradient(180deg,#fff,#9ae9f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:2px solid var(--line);border-radius:44px;backdrop-filter:blur(6px)}
+#amtCard{padding:34px 44px;text-align:center}
+.lbl{font-size:30px;color:var(--mute);font-weight:600}
+#amt{font-size:178px;line-height:1.05;font-weight:900;color:var(--gold);text-shadow:0 0 50px rgba(255,200,61,.5);font-variant-numeric:tabular-nums}
+#bar{height:46px;border-radius:30px;background:rgba(255,255,255,.1);overflow:hidden;margin:14px 0 18px;border:2px solid var(--line)}
+#fill{height:100%;width:0;border-radius:30px;background:linear-gradient(90deg,var(--cyan),#7df3ff 60%,var(--gold));box-shadow:0 0 30px var(--cyan);transition:width 2.2s cubic-bezier(.3,.8,.3,1)}
+#pr{display:flex;justify-content:space-between;font-size:40px;font-weight:800}
+#pct{color:var(--cyan)}#rem{color:var(--white);font-size:34px;font-weight:600;align-self:center}
+#todayLine{margin-top:10px;font-size:32px;color:var(--mute)}#todayLine b{color:var(--white)}
+#supCard{padding:28px 40px;flex:1;min-height:0;display:flex;flex-direction:column}
+#supCard h3{font-size:34px;color:var(--cyan);margin-bottom:14px}
+.sup{display:flex;align-items:center;gap:20px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:42px;font-weight:700}
+.sup .dot{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#6a5cff);display:grid;place-items:center;font-size:28px;color:#021018;flex:none}
+.sup .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sup .am{color:var(--gold)}
+.empty{font-size:40px;text-align:center;color:var(--mute);margin:auto;line-height:1.4}
+#more{font-size:30px;color:var(--mute);margin-top:8px;text-align:center}
+#topCard{padding:20px 36px;display:flex;align-items:center;gap:28px;border-color:rgba(255,200,61,.7);background:linear-gradient(160deg,rgba(255,200,61,.22),rgba(255,200,61,.05));box-shadow:0 0 60px rgba(255,200,61,.25)}
+#crown{width:150px;flex:none;filter:drop-shadow(0 0 20px var(--gold))}
+#topCard.show #crown{animation:crown 2.4s ease-in-out infinite}
+@keyframes crown{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+#topNm{font-size:56px;font-weight:900;color:var(--gold);line-height:1.1}#topAm{font-size:40px;font-weight:700}
+#foot{display:flex;align-items:center;gap:26px;padding:22px 30px}
+#qrBox{width:250px;height:250px;background:#fff;border-radius:26px;padding:12px;flex:none;display:grid;place-items:center;color:#334;font-size:24px;text-align:center;font-weight:600}
+#qrBox img{width:100%;height:100%;object-fit:contain}
+#payTxt{flex:1;min-width:0}
+#payTxt .t{font-size:38px;font-weight:800;color:var(--cyan)}#upi{font-size:34px;font-weight:700;word-break:break-all;margin-top:6px}
+#mascot{width:220px;flex:none;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-16px) rotate(3deg)}}
+.blink{animation:blink 4s infinite;transform-origin:center;transform-box:fill-box}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#thanks{text-align:center;font-size:40px;font-weight:700;color:var(--white);min-height:56px}
+#demoTag{position:absolute;top:20px;left:20px;background:var(--bad);color:#fff;font-weight:900;font-size:34px;padding:8px 22px;border-radius:14px;display:none;z-index:5}
+@media (prefers-reduced-motion:reduce){.glow,#mascot,#crown{animation:none!important}}
+</style>
 </head>
 <body>
+<div id="app">
+ <div id="topbar">
+  <b>🎬 Dream PC Challenge – Reel Studio</b>
+  <button class="tab alt on" id="tabReel">Reel Preview</button>
+  <button class="tab alt" id="tabSet">Settings</button>
+ </div>
 
-  <button class="exit-record" onclick="toggleRecordMode()">Exit Fullscreen</button>
-
-  <!-- 9:16 VIDEO STAGE -->
-  <div class="stage-wrapper" id="stage">
-    <div class="particles" id="particles"></div>
-
-    <!-- Header -->
-    <div class="header-zone">
-      <div class="day-pill">DAY <span id="dispDay">03</span> / <span id="dispTotalDays">30</span></div>
-      <div class="goal-title">
-        <span class="pc-badge">🖥️ EDITING PC</span>
-        <span id="dispGoalTitle">DREAM VIDEO EDITING PC</span>
-      </div>
-    </div>
-
-    <!-- Live Counter & Progress Bar -->
-    <div class="progress-zone">
-      <div class="collected-label">TOTAL COLLECTED</div>
-      <div class="collected-amount" id="dispTotal">₹0.00</div>
-      <div class="bar-track">
-        <div class="bar-fill" id="barFill"></div>
-      </div>
-      <div class="bar-meta">
-        <span><strong id="dispPercent">0%</strong> Complete</span>
-        <span>TARGET: <strong id="dispTarget">₹50,000</strong></span>
-      </div>
-    </div>
-
-    <!-- Center Stage: Top Supporter + List -->
-    <div class="main-stage">
-      <div class="scene-caption" id="sceneCaption">Supporting my Dream Video Editing PC ❤️</div>
-
-      <div class="top-supporter-box" id="topSupporterBox">
-        <div class="top-tag">👑 TODAY'S TOP SUPPORTER ❤️</div>
-        <div class="top-name" id="topName">—</div>
-        <div class="top-amt" id="topAmt">₹0</div>
-      </div>
-
-      <div class="supporters-list" id="supportersList"></div>
-    </div>
-
-    <!-- Bottom Zone: QR + Character -->
-    <div class="bottom-zone">
-      <div class="qr-card">
-        <div class="qr-header">Scan & Support ❤️</div>
-        <img id="qrPreview" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=yourupi@okaxis&pn=EditingPC" alt="UPI QR Code" />
-      </div>
-
-      <div class="avatar-box">
-        <div class="speech-bubble" id="speechBubble">Dil se shukriya! 🙏</div>
-        <!-- Custom Animated Character SVG -->
-        <svg class="avatar-svg" viewBox="0 0 200 200" id="characterSvg">
-          <!-- Glowing aura -->
-          <circle cx="100" cy="110" r="72" fill="rgba(56, 189, 248, 0.12)" />
-          <!-- Hoodie Body -->
-          <path d="M45 195 C45 152, 155 152, 155 195 Z" fill="#2563eb" />
-          <path d="M75 156 L100 182 L125 156" fill="#1d4ed8" />
-          <!-- Neck -->
-          <rect x="88" y="132" width="24" height="24" rx="10" fill="#f6c39b" />
-          <!-- Head -->
-          <rect x="62" y="58" width="76" height="82" rx="36" fill="#fbd1ae" />
-          <!-- Hair -->
-          <path d="M58 92 C56 48, 144 48, 142 92 C136 68, 115 62, 100 66 C82 62, 65 70, 58 92 Z" fill="#1e293b" />
-          <!-- Headphones -->
-          <path d="M54 96 C54 44, 146 44, 146 96" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
-          <rect x="46" y="82" width="14" height="32" rx="7" fill="#38bdf8" />
-          <rect x="140" y="82" width="14" height="32" rx="7" fill="#38bdf8" />
-          <!-- Eyes (Dynamic) -->
-          <g id="eyesNormal">
-            <circle cx="84" cy="96" r="5" fill="#0f172a" />
-            <circle cx="116" cy="96" r="5" fill="#0f172a" />
-            <circle cx="86" cy="94" r="1.5" fill="#fff" />
-            <circle cx="118" cy="94" r="1.5" fill="#fff" />
-          </g>
-          <g id="eyesHappy" style="display:none;">
-            <path d="M77 97 Q84 89 91 97" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
-            <path d="M109 97 Q116 89 123 97" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
-          </g>
-          <!-- Cheeks -->
-          <ellipse cx="75" cy="107" rx="6" ry="3.5" fill="#fb7185" opacity="0.55" />
-          <ellipse cx="125" cy="107" rx="6" ry="3.5" fill="#fb7185" opacity="0.55" />
-          <!-- Mouth -->
-          <path id="mouth" d="M88 114 Q100 125 112 114" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
-          <!-- Namaste Hands -->
-          <g id="handsNamaste">
-            <path d="M90 175 L100 144 L110 175 Z" fill="#fbd1ae" stroke="#d99b6c" stroke-width="2" />
-            <line x1="100" y1="145" x2="100" y2="175" stroke="#d99b6c" stroke-width="1.5" />
-          </g>
-        </svg>
-      </div>
-    </div>
+ <!-- A. REEL PREVIEW -->
+ <div id="viewReel">
+  <div id="toolbar">
+   <button class="gold" id="btnPlay">▶ Play Animation</button>
+   <button class="alt" id="btnRefresh">⟳ Refresh</button>
+   <button id="btnRec">⏺ Clean Record Mode</button>
+   <label><input type="checkbox" id="hideExit"> Hide Exit button (Esc or tap top-right corner exits)</label>
+   <span class="chip" id="status">Not connected</span>
   </div>
-
-  <!-- CONTROL PANEL -->
-  <div class="control-panel">
-    <h2>
-      <span>🎬 Editing PC Challenge Studio</span>
-    </h2>
-
-    <div class="grid-2">
-      <div>
-        <label>Current Day</label>
-        <input type="number" id="inDay" value="3" min="1" />
-      </div>
-      <div>
-        <label>Total Challenge Days</label>
-        <input type="number" id="inTotalDays" value="30" min="1" />
-      </div>
+  <div id="stageWrap"><div id="box"><div id="stage">
+   <canvas id="fx" width="1080" height="1920"></canvas>
+   <div class="glow g1"></div><div class="glow g2"></div>
+   <div id="demoTag">DEMO DATA</div>
+   <div id="content">
+    <div id="head"><span id="dayPill" class="rv">DAY 01 / 30</span><h1 id="rTitle" class="rv"></h1></div>
+    <div id="amtCard" class="card rv">
+     <div class="lbl">Total verified collection</div>
+     <div id="amt">₹0</div>
+     <div id="bar"><div id="fill"></div></div>
+     <div id="pr"><span id="pct">0%</span><span id="rem"></span></div>
+     <div id="todayLine"></div>
     </div>
-
-    <div class="grid-2">
-      <div>
-        <label>Previous Total (₹)</label>
-        <input type="number" id="inPrevTotal" value="72.17" step="0.01" />
-      </div>
-      <div>
-        <label>Editing PC Target (₹)</label>
-        <input type="number" id="inTarget" value="50000" step="100" />
-      </div>
+    <div id="supCard" class="card rv"><h3>Today's supporters</h3><div id="list"></div><div id="more"></div></div>
+    <div id="topCard" class="card rv">
+     <svg id="crown" viewBox="0 0 120 90"><path d="M10 78 L4 22 L36 46 L60 8 L84 46 L116 22 L110 78 Z" fill="#ffc83d" stroke="#fff3c0" stroke-width="4" stroke-linejoin="round"/><rect x="10" y="78" width="100" height="10" rx="4" fill="#e6a700"/><circle cx="4" cy="20" r="7" fill="#fff3c0"/><circle cx="60" cy="8" r="8" fill="#fff3c0"/><circle cx="116" cy="20" r="7" fill="#fff3c0"/></svg>
+     <div><div class="lbl">Today's top supporter</div><div id="topNm"></div><div id="topAm"></div></div>
     </div>
-
-    <div>
-      <label>Challenge Title</label>
-      <input type="text" id="inTitle" value="DREAM VIDEO EDITING PC" />
+    <div id="foot" class="card rv">
+     <div id="qrBox">Add QR in Settings</div>
+     <div id="payTxt"><div class="t">Scan &amp; support my dream</div><div id="upi"></div></div>
+     <svg id="mascot" viewBox="0 0 200 220">
+      <line x1="100" y1="12" x2="100" y2="40" stroke="#22d3ee" stroke-width="6"/><circle cx="100" cy="10" r="9" fill="#ffc83d"/>
+      <rect x="20" y="40" width="160" height="116" rx="26" fill="#0e1f4d" stroke="#22d3ee" stroke-width="6"/>
+      <rect x="36" y="56" width="128" height="84" rx="16" fill="#061233"/>
+      <g class="blink"><ellipse cx="74" cy="92" rx="13" ry="17" fill="#7df3ff"/><ellipse cx="126" cy="92" rx="13" ry="17" fill="#7df3ff"/></g>
+      <path d="M78 118 Q100 136 122 118" stroke="#ffc83d" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <rect x="86" y="156" width="28" height="22" fill="#22d3ee"/><rect x="56" y="176" width="88" height="14" rx="7" fill="#22d3ee"/>
+      <circle cx="46" cy="124" r="7" fill="#ff8fb1" opacity=".7"/><circle cx="154" cy="124" r="7" fill="#ff8fb1" opacity=".7"/>
+     </svg>
     </div>
+    <div id="thanks" class="rv"></div>
+   </div>
+  </div></div></div>
+ </div>
 
-    <div>
-      <label>Today's Supporters (Format: Name, Amount per line)</label>
-      <textarea id="inSupporters">Amit, 10
-Kumarji, 5
-Ramesh, 1.60
-Sarfaraj, 46
-Priya, 2</textarea>
-    </div>
+ <!-- B. SETTINGS -->
+ <div id="viewSet">
+  <div class="panel"><h2>Recording workflow</h2>
+   <ol class="flow"><li>Enter Supabase details below and press <b>Save &amp; connect</b>.</li><li>Check that the status says verified records were loaded.</li><li>Go to Reel Preview and press <b>Play Animation</b> to check it.</li><li>Press <b>Clean Record Mode</b>.</li><li>Start your screen recorder, then press <b>Space</b> or tap the reel to play. Press <b>Esc</b> to exit.</li></ol></div>
+  <div class="panel"><h2>Supabase connection <span class="chip" id="status2">Not connected</span></h2>
+   <p style="font-size:12px;color:var(--mute);margin-bottom:10px">Use only the anon/public key. Service-role keys are rejected. Your Row Level Security policy must allow SELECT on the table.</p>
+   <div class="grid">
+    <label>Project URL<input type="url" id="f_url" placeholder="https://xxxx.supabase.co"></label>
+    <label>Anon / public key<input type="password" id="f_key" autocomplete="off"></label>
+    <label>Table name<input type="text" id="f_table"></label>
+    <label>Name column<input type="text" id="f_cName"></label>
+    <label>Amount column<input type="text" id="f_cAmt"></label>
+    <label>Verified column (boolean)<input type="text" id="f_cVer"></label>
+    <label>Contribution date column<input type="text" id="f_cDate"></label>
+   </div></div>
+  <div class="panel"><h2>Campaign</h2>
+   <div class="grid">
+    <label>Campaign title<input type="text" id="f_title"></label>
+    <label>Challenge start date<input type="date" id="f_start"></label>
+    <label>Challenge duration (days)<input type="number" id="f_days" min="1" max="365"></label>
+    <label>UPI ID<input type="text" id="f_upi" placeholder="name@bank"></label>
+    <label>UPI QR image<input type="file" id="f_qr" accept="image/*"><img id="qrPrev" alt="QR preview"></label>
+    <label>Thank-you message<input type="text" id="f_thanks"></label>
+    <label>Animation speed<select id="f_speed"><option value=".6">Slow</option><option value="1">Normal</option><option value="1.6">Fast</option></select></label>
+    <label>Sound effects<select id="f_sound"><option value="1">On</option><option value="0">Off</option></select></label>
+   </div>
+   <div class="row"><button id="btnSave">Save &amp; connect</button><button class="alt" id="btnDemo">Preview with DEMO data</button><button class="alt" id="btnReset">Clear saved settings</button></div></div>
+ </div>
+</div>
+<button id="exitRec">✕ Exit Record Mode</button>
+<div id="toast"></div>
 
-    <div>
-      <label>Upload Your UPI QR Code Image</label>
-      <input type="file" id="inQrFile" accept="image/*" />
-    </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+'use strict';
+/* ---------- Constants & settings ---------- */
+const GOAL = 60000;                       // The only milestone shown anywhere.
+const KEY = 'dreamPcReelSettings.v1';
+const DAY_MS = 86400000;
+const iso = d => new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const DEF = {url:'',key:'',table:'supporters',cName:'name',cAmt:'amount',cVer:'verified',cDate:'created_at',
+  start:iso(new Date()),days:30,upi:'',qr:'',title:'My Dream Video Editing PC',
+  thanks:'Thank you for believing in my dream! 💛',speed:1,sound:1,hideExit:0};
+const $ = id => document.getElementById(id);
+let S = loadS();
+let rows = [], demo = false, playing = false, refreshing = false, timer = null, sb = null, sbSig = '';
 
-    <div class="btn-row">
-      <button class="btn-play" onclick="startAnimation()">▶ Play Animation</button>
-      <button class="btn-record" onclick="toggleRecordMode()">📱 Clean Screen (Record)</button>
-      <button class="btn-save" onclick="saveData()">💾 Save</button>
-    </div>
+function loadS(){ try{ return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return Object.assign({},DEF); } }
+function saveS(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); return true; }catch(e){ toast('Could not save settings. Try a smaller QR image.'); return false; } }
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),3200); }
+const fmt = n => '₹'+Math.round(n).toLocaleString('en-IN');
+const pad = n => String(n).padStart(2,'0');
 
-    <p class="hint">
-      <strong>Record Tip:</strong> Pehle <b>Clean Screen (Record)</b> dabayein, phir screen recorder on karke <b>Spacebar</b> dabayein—animation sound effects ke saath chalega!
-    </p>
-  </div>
+/* ---------- Settings form ---------- */
+const FIELDS = {url:'f_url',key:'f_key',table:'f_table',cName:'f_cName',cAmt:'f_cAmt',cVer:'f_cVer',cDate:'f_cDate',title:'f_title',start:'f_start',days:'f_days',upi:'f_upi',thanks:'f_thanks',speed:'f_speed'};
+function fillForm(){
+  for(const k in FIELDS) $(FIELDS[k]).value = S[k];
+  $('f_sound').value = S.sound?'1':'0'; $('hideExit').checked = !!S.hideExit; showQrPrev();
+}
+function readForm(){
+  for(const k in FIELDS) S[k] = $(FIELDS[k]).value.trim();
+  S.days = Math.max(1,parseInt(S.days)||30); S.speed = parseFloat(S.speed)||1;
+  S.sound = $('f_sound').value==='1'?1:0; S.start = S.start||iso(new Date());
+  S.title = S.title||DEF.title;
+}
+function showQrPrev(){ const p=$('qrPrev'); if(S.qr){p.src=S.qr;p.style.display='block';}else p.style.display='none'; }
+$('f_qr').addEventListener('change',e=>{            // Resize locally; nothing is uploaded anywhere.
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image(), u=URL.createObjectURL(f);
+  img.onload=()=>{ const m=Math.min(1,700/Math.max(img.width,img.height)), c=document.createElement('canvas');
+    c.width=Math.round(img.width*m); c.height=Math.round(img.height*m);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); S.qr=c.toDataURL('image/png'); URL.revokeObjectURL(u);
+    showQrPrev(); saveS(); renderStatic(); toast('QR image saved'); };
+  img.onerror=()=>toast('That file is not a readable image'); img.src=u;
+});
 
-  <script>
-    // Generate Ambient Particles
-    const particlesContainer = document.getElementById('particles');
-    for (let i = 0; i < 18; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      const size = Math.random() * 14 + 6;
-      p.style.width = size + 'px';
-      p.style.height = size + 'px';
-      p.style.left = Math.random() * 100 + '%';
-      p.style.animationDuration = (Math.random() * 6 + 5) + 's';
-      p.style.animationDelay = (Math.random() * 5) + 's';
-      particlesContainer.appendChild(p);
+/* ---------- Status ---------- */
+function setStatus(kind,msg){ for(const id of ['status','status2']){ const s=$(id); s.className='chip '+kind; s.textContent=msg; } }
+
+/* ---------- Supabase fetch (verified only) ---------- */
+function getClient(){
+  if(!window.supabase) throw new Error('Supabase library failed to load. Check your internet connection.');
+  const k=S.key;
+  if(/^sb_secret_/.test(k)) throw new Error('Secret key rejected. Use the anon/public key only.');
+  try{ const p=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); if(p.role==='service_role') throw new Error('service_role key rejected. Use the anon/public key only.'); }
+  catch(e){ if(/rejected/.test(e.message)) throw e; }
+  const sig=S.url+'|'+k; if(!sb||sig!==sbSig){ sb=window.supabase.createClient(S.url,k,{auth:{persistSession:false,autoRefreshToken:false}}); sbSig=sig; }
+  return sb;
+}
+async function fetchVerified(){
+  const c=getClient(), out=[], page=1000;
+  for(let from=0;;from+=page){
+    const {data,error}=await c.from(S.table).select(`${S.cName},${S.cAmt},${S.cDate}`).eq(S.cVer,true)
+      .order(S.cDate,{ascending:true}).range(from,from+page-1);
+    if(error) throw error;
+    out.push(...data); if(data.length<page) break;
+  }
+  return out.map(r=>({name:String(r[S.cName]??'').trim()||'Supporter',amt:Number(r[S.cAmt])||0,d:new Date(r[S.cDate])}))
+            .filter(r=>r.amt>0&&!isNaN(r.d));
+}
+function demoRows(){
+  const n=Date.now(),H=3600000,P=[['Aarav',500],['Priya',1000],['Rohan',250],['Sneha',2000],['Kabir',750],['Meera',300]];
+  const a=P.map((p,i)=>({name:p[0],amt:p[1],d:new Date(n-i*H*.7)}));
+  a.push({name:'Old supporter',amt:21750,d:new Date(n-3*DAY_MS)}); return a;
+}
+async function refresh(manual){
+  if(refreshing) return; refreshing=true; setStatus('warn','Loading verified data…');
+  try{
+    if(demo){ rows=demoRows(); setStatus('warn','DEMO data (not real)'); }
+    else if(!S.url||!S.key){ rows=[]; setStatus('warn','Add Supabase URL and key in Settings'); }
+    else{
+      rows=await fetchVerified();
+      setStatus('ok',`Connected · ${rows.length} verified · ${new Date().toLocaleTimeString()}`);
+      if(!rows.length && manual) toast('Connected, but no verified records were found. Check the verified column and RLS policy.');
     }
+  }catch(e){
+    rows=[]; const m=(e&&e.message)||String(e);
+    setStatus('bad','Error: '+m.slice(0,90));
+    if(manual) toast('Could not load data: '+m+(/permission|policy|RLS/i.test(m)?' (check RLS allows SELECT)':''));
+  }
+  refreshing=false; if(!playing) renderStatic();
+}
 
-    // Simple Web Audio Sound Effects (Coin Pop & Victory Chime)
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playCoinSound() {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(987.77, audioCtx.currentTime); // B5
-      osc.frequency.setValueAtTime(1318.51, audioCtx.currentTime + 0.07); // E6
-      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.35);
+/* ---------- Calculations ---------- */
+function compute(){
+  const t0=new Date(); t0.setHours(0,0,0,0);
+  const start=new Date(S.start+'T00:00:00'); let day=Math.floor((t0-start)/DAY_MS)+1;
+  day=Math.min(Math.max(day,1),S.days);
+  let total=0; const g=new Map(); let todayTotal=0, todayCount=0;
+  for(const r of rows){
+    total+=r.amt;
+    if(r.d>=t0&&r.d<t0.getTime()+DAY_MS){
+      todayTotal+=r.amt; todayCount++;
+      const k=r.name.toLowerCase(), e=g.get(k)||{name:r.name,amt:0}; e.amt+=r.amt; g.set(k,e);
     }
+  }
+  const list=[...g.values()].sort((a,b)=>b.amt-a.amt);
+  const pct=Math.min(100,total/GOAL*100);
+  return {day,total,todayTotal,todayCount,list,top:list[0]||null,pct,remaining:Math.max(0,GOAL-total)};
+}
 
-    function playVictorySound() {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const notes = [523.25, 659.25, 783.99, 1046.50];
-      notes.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.5);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + idx * 0.08);
-        osc.stop(audioCtx.currentTime + idx * 0.08 + 0.5);
-      });
-    }
+/* ---------- Rendering ---------- */
+const RV=()=>document.querySelectorAll('#stage .rv');
+function pctText(p,done){ return done&&p>=100?'100% COMPLETED':p.toFixed(1).replace(/\.0$/,'')+'%'; }
+function remText(c){ return c.remaining>0?fmt(c.remaining)+' to go':'🎉 Goal reached!'; }
+function buildStatic(c){
+  $('rTitle').textContent=S.title;
+  $('dayPill').textContent=`DAY ${pad(c.day)} / ${pad(S.days)}`;
+  $('thanks').textContent=S.thanks;
+  $('upi').textContent=S.upi?'UPI: '+S.upi:'';
+  const q=$('qrBox'); q.textContent='';
+  if(S.qr){ const i=new Image(); i.src=S.qr; i.alt='UPI QR code'; q.appendChild(i); } else q.textContent='Add QR in Settings';
+  $('demoTag').style.display=demo?'block':'none';
+  $('todayLine').innerHTML=''; const b=document.createElement('b'); b.textContent=fmt(c.todayTotal);
+  $('todayLine').append('Today: ',b,` from ${c.todayCount} contribution${c.todayCount===1?'':'s'}`);
+  // supporters list (top 4 by amount) or friendly empty state
+  const L=$('list'); L.textContent='';
+  if(!c.list.length){ const d=document.createElement('div'); d.className='empty rv'; d.textContent=rows.length||S.url?"No new supporters yet today.\nBe the first to back this dream! 💛":"Connect Supabase in Settings to load supporters."; d.style.whiteSpace='pre-line'; L.appendChild(d); }
+  c.list.slice(0,4).forEach(s=>{
+    const d=document.createElement('div'); d.className='sup rv';
+    const a=document.createElement('span'); a.className='dot'; a.textContent=s.name.charAt(0).toUpperCase();
+    const n=document.createElement('span'); n.className='nm'; n.textContent=s.name;
+    const m=document.createElement('span'); m.className='am'; m.textContent=fmt(s.amt);
+    d.append(a,n,m); L.appendChild(d);
+  });
+  $('more').textContent=c.list.length>4?`+ ${c.list.length-4} more supporter${c.list.length-4===1?'':'s'} today`:'';
+  $('topNm').textContent=c.top?c.top.name:'Could be you!';
+  $('topAm').textContent=c.top?fmt(c.top.amt)+' today':'Be today\'s first supporter';
+}
+function renderStatic(){
+  if(playing) return; const c=compute(); buildStatic(c);
+  $('amt').textContent=fmt(c.total); $('fill').style.transition='none'; $('fill').style.width=c.pct+'%';
+  $('pct').textContent=pctText(c.pct,true); $('rem').textContent=remText(c);
+  RV().forEach(e=>e.classList.add('show'));
+}
 
-    // Load Saved Settings from LocalStorage
-    window.addEventListener('DOMContentLoaded', () => {
-      const saved = JSON.parse(localStorage.getItem('editingPcChallengeData') || '{}');
-      if (saved.day) document.getElementById('inDay').value = saved.day;
-      if (saved.totalDays) document.getElementById('inTotalDays').value = saved.totalDays;
-      if (saved.prevTotal !== undefined) document.getElementById('inPrevTotal').value = saved.prevTotal;
-      if (saved.target) document.getElementById('inTarget').value = saved.target;
-      if (saved.title) document.getElementById('inTitle').value = saved.title;
-      if (saved.supporters) document.getElementById('inSupporters').value = saved.supporters;
-      if (saved.qrDataUrl) document.getElementById('qrPreview').src = saved.qrDataUrl;
-      syncStaticUI();
-    });
+/* ---------- Sound (WebAudio, no files needed) ---------- */
+let ac=null;
+function coin(big){
+  if(!S.sound) return;
+  try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume();
+    [[988,0],[1319,.09]].forEach(([f,t])=>{ const o=ac.createOscillator(),g=ac.createGain(); o.type='sine'; o.frequency.value=f*(big?1.2:1);
+      g.gain.setValueAtTime(0,ac.currentTime+t); g.gain.linearRampToValueAtTime(.12,ac.currentTime+t+.01); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+.35);
+      o.connect(g); g.connect(ac.destination); o.start(ac.currentTime+t); o.stop(ac.currentTime+t+.4); });
+  }catch(e){}
+}
 
-    // Handle QR Image Upload
-    document.getElementById('inQrFile').addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        document.getElementById('qrPreview').src = ev.target.result;
-        saveData(ev.target.result);
-      };
-      reader.readAsDataURL(file);
-    });
+/* ---------- Play animation ---------- */
+const sleep = ms => new Promise(r=>setTimeout(r,ms/S.speed));
+function countTo(el,to,ms,fmtFn){
+  return new Promise(res=>{ const t0=performance.now(), d=ms/S.speed;
+    (function f(t){ const p=Math.min(1,(t-t0)/d), e=1-Math.pow(1-p,3); el.textContent=fmtFn(to*e); if(p<1) requestAnimationFrame(f); else res(); })(t0); });
+}
+async function play(){
+  if(playing) return; playing=true; $('btnPlay').disabled=true;
+  try{
+    const c=compute(); buildStatic(c);
+    RV().forEach(e=>e.classList.remove('show'));
+    $('amt').textContent=fmt(0); $('pct').textContent='0%'; $('rem').textContent=''; $('fill').style.transition='none'; $('fill').style.width='0';
+    $('thanks').textContent=S.thanks; void $('fill').offsetWidth;
+    await sleep(300);
+    $('rTitle').classList.add('show'); $('dayPill').classList.add('show'); coin(); await sleep(900);
+    $('amtCard').classList.add('show'); await sleep(500);
+    $('fill').style.transition=`width ${2.4/S.speed}s cubic-bezier(.3,.8,.3,1)`; $('fill').style.width=c.pct+'%';
+    const tick=setInterval(coin,420/S.speed);
+    await Promise.all([countTo($('amt'),c.total,2400,fmt),countTo($('pct'),c.pct,2400,v=>pctText(v,false))]);
+    clearInterval(tick); $('pct').textContent=pctText(c.pct,true); $('rem').textContent=remText(c); coin(true); await sleep(700);
+    $('supCard').classList.add('show'); await sleep(500);
+    for(const e of $('list').children){ e.classList.add('show'); coin(); await sleep(750); }
+    await sleep(300);
+    $('topCard').classList.add('show'); if(c.top) coin(true); await sleep(1500);
+    $('foot').classList.add('show'); await sleep(900);
+    $('thanks').classList.add('show'); coin(true); await sleep(2500);
+  }finally{ playing=false; $('btnPlay').disabled=false; renderStatic(); }
+}
 
-    function saveData(customQr) {
-      const existing = JSON.parse(localStorage.getItem('editingPcChallengeData') || '{}');
-      const data = {
-        day: document.getElementById('inDay').value,
-        totalDays: document.getElementById('inTotalDays').value,
-        prevTotal: document.getElementById('inPrevTotal').value,
-        target: document.getElementById('inTarget').value,
-        title: document.getElementById('inTitle').value,
-        supporters: document.getElementById('inSupporters').value,
-        qrDataUrl: customQr || existing.qrDataUrl || ''
-      };
-      localStorage.setItem('editingPcChallengeData', JSON.stringify(data));
-      syncStaticUI();
-    }
+/* ---------- Fit 9:16 stage to its container ---------- */
+function fit(){
+  const w=$('stageWrap'), s=Math.min((w.clientWidth-(document.body.classList.contains('rec')?0:12))/1080,(w.clientHeight-(document.body.classList.contains('rec')?0:12))/1920);
+  const sc=Math.max(.05,s); $('stage').style.transform=`scale(${sc})`; $('box').style.width=1080*sc+'px'; $('box').style.height=1920*sc+'px';
+}
+window.addEventListener('resize',fit);
 
-    function parseSupporters() {
-      const raw = document.getElementById('inSupporters').value.trim();
-      if (!raw) return [];
-      return raw.split('\n').map(line => {
-        const parts = line.split(',');
-        const name = (parts[0] || 'Supporter').trim();
-        const amt = parseFloat((parts[1] || '0').replace(/[^0-9.]/g, '')) || 0;
-        return { name, amt };
-      }).filter(item => item.amt > 0);
-    }
+/* ---------- Record mode ---------- */
+function enterRec(){
+  document.body.classList.remove('settings'); document.body.classList.add('rec');
+  document.body.classList.toggle('hideexit',!!S.hideExit);
+  if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  setTimeout(fit,50); setTimeout(fit,400);
+}
+function exitRec(){
+  document.body.classList.remove('rec');
+  if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  setTimeout(fit,50);
+}
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&document.body.classList.contains('rec')) {/* stay in record mode */} setTimeout(fit,100); });
+document.addEventListener('keydown',e=>{
+  const rec=document.body.classList.contains('rec');
+  if(e.key==='Escape'&&rec) exitRec();
+  if(e.code==='Space'&&rec){ e.preventDefault(); play(); }
+});
+$('stageWrap').addEventListener('click',()=>{ if(document.body.classList.contains('rec')) play(); });
+$('exitRec').addEventListener('click',e=>{ e.stopPropagation(); exitRec(); });
 
-    function formatINR(num) {
-      return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
-    }
+/* ---------- Buttons & tabs ---------- */
+function tab(name){
+  document.body.classList.toggle('settings',name==='set');
+  $('tabReel').classList.toggle('on',name!=='set'); $('tabSet').classList.toggle('on',name==='set');
+  if(name!=='set') setTimeout(fit,30);
+}
+$('tabReel').onclick=()=>tab('reel'); $('tabSet').onclick=()=>tab('set');
+$('btnPlay').onclick=play; $('btnRefresh').onclick=()=>refresh(true); $('btnRec').onclick=enterRec;
+$('hideExit').onchange=e=>{ S.hideExit=e.target.checked?1:0; saveS(); };
+$('btnSave').onclick=async()=>{ readForm(); demo=false; if(saveS()) toast('Settings saved'); await refresh(true); renderStatic(); };
+$('btnDemo').onclick=async()=>{ readForm(); saveS(); demo=true; await refresh(true); tab('reel'); toast('DEMO data shown. Not real contributions.'); };
+$('btnReset').onclick=()=>{ if(!confirm('Clear all saved settings, including the QR image?')) return;
+  try{ localStorage.removeItem(KEY); }catch(e){} S=Object.assign({},DEF); demo=false; fillForm(); rows=[]; renderStatic(); setStatus('warn','Add Supabase URL and key in Settings'); toast('Settings cleared'); };
 
-    function setExpression(type) {
-      const normal = document.getElementById('eyesNormal');
-      const happy = document.getElementById('eyesHappy');
-      const bubble = document.getElementById('speechBubble');
-      if (type === 'happy') {
-        normal.style.display = 'none';
-        happy.style.display = 'block';
-        bubble.textContent = 'Thank you so much! ❤️';
-      } else if (type === 'top') {
-        normal.style.display = 'none';
-        happy.style.display = 'block';
-        bubble.textContent = '👑 Top Supporter! 🔥';
-      } else {
-        normal.style.display = 'block';
-        happy.style.display = 'none';
-        bubble.textContent = 'Editing PC Dream! 🙏';
-      }
-    }
+/* ---------- Particles (gold / cyan dust) ---------- */
+(function(){
+  const cv=$('fx'), x=cv.getContext('2d'), P=[];
+  for(let i=0;i<70;i++) P.push({x:Math.random()*1080,y:Math.random()*1920,r:1+Math.random()*4,v:.2+Math.random()*.9,c:Math.random()<.5?'255,200,61':'34,211,238',a:.2+Math.random()*.6,s:Math.random()*6});
+  (function loop(t){ x.clearRect(0,0,1080,1920);
+    for(const p of P){ p.y-=p.v; if(p.y<-10){p.y=1930;p.x=Math.random()*1080;} const px=p.x+Math.sin(t/1500+p.s)*20;
+      x.beginPath(); x.fillStyle=`rgba(${p.c},${p.a*(.6+.4*Math.sin(t/600+p.s))})`; x.shadowColor=`rgb(${p.c})`; x.shadowBlur=12; x.arc(px,p.y,p.r,0,6.283); x.fill(); }
+    requestAnimationFrame(loop); })(0);
+})();
 
-    function updateProgress(currentTotal, target) {
-      document.getElementById('dispTotal').textContent = formatINR(currentTotal);
-      const pct = Math.min(100, (currentTotal / target) * 100);
-      document.getElementById('barFill').style.width = pct.toFixed(2) + '%';
-      document.getElementById('dispPercent').textContent = pct.toFixed(2) + '%';
-    }
-
-    function syncStaticUI() {
-      const day = String(document.getElementById('inDay').value).padStart(2, '0');
-      const totalDays = document.getElementById('inTotalDays').value;
-      const prevTotal = parseFloat(document.getElementById('inPrevTotal').value) || 0;
-      const target = parseFloat(document.getElementById('inTarget').value) || 50000;
-      const title = document.getElementById('inTitle').value;
-
-      document.getElementById('dispDay').textContent = day;
-      document.getElementById('dispTotalDays').textContent = totalDays;
-      document.getElementById('dispGoalTitle').textContent = title;
-      document.getElementById('dispTarget').textContent = formatINR(target);
-      updateProgress(prevTotal, target);
-    }
-
-    let timers = [];
-    function startAnimation() {
-      timers.forEach(t => clearTimeout(t));
-      timers = [];
-      saveData();
-
-      const prevTotal = parseFloat(document.getElementById('inPrevTotal').value) || 0;
-      const target = parseFloat(document.getElementById('inTarget').value) || 50000;
-      const supporters = parseSupporters();
-
-      const listEl = document.getElementById('supportersList');
-      const topBox = document.getElementById('topSupporterBox');
-      const caption = document.getElementById('sceneCaption');
-
-      listEl.innerHTML = '';
-      topBox.classList.remove('visible');
-      setExpression('normal');
-      caption.textContent = 'Mera sapna: Ek naya Video Editing PC 🖥️';
-
-      let runningTotal = prevTotal;
-      updateProgress(runningTotal, target);
-
-      // Find Top Supporter
-      let topSupporter = null;
-      supporters.forEach(s => {
-        if (!topSupporter || s.amt > topSupporter.amt) topSupporter = s;
-      });
-
-      // Animate each supporter one by one
-      supporters.forEach((s, index) => {
-        const delay = 1800 + index * 1700;
-        const t = setTimeout(() => {
-          caption.textContent = "Today's Supporters ❤️";
-          setExpression('happy');
-          playCoinSound();
-
-          runningTotal += s.amt;
-          updateProgress(runningTotal, target);
-
-          const card = document.createElement('div');
-          card.className = 'supporter-card';
-          card.innerHTML = `<span>${s.name}</span><span class="amt">+${formatINR(s.amt)}</span>`;
-          listEl.prepend(card);
-        }, delay);
-        timers.push(t);
-      });
-
-      // Reveal Top Supporter at the end
-      const topDelay = 1800 + supporters.length * 1700 + 800;
-      if (topSupporter) {
-        timers.push(setTimeout(() => {
-          playVictorySound();
-          setExpression('top');
-          caption.textContent = 'Dil se shukriya aap sabhi ke support ke liye!';
-          document.getElementById('topName').textContent = topSupporter.name;
-          document.getElementById('topAmt').textContent = formatINR(topSupporter.amt);
-          topBox.classList.add('visible');
-        }, topDelay));
-      }
-
-      // Outro message
-      timers.push(setTimeout(() => {
-        setExpression('normal');
-        const nextDay = parseInt(document.getElementById('inDay').value || '1', 10) + 1;
-        caption.textContent = `Ek din Editing PC zaroor aayega • Milte hain Day ${nextDay} mein!`;
-      }, topDelay + 3500));
-    }
-
-    function toggleRecordMode() {
-      document.body.classList.toggle('record-mode');
-    }
-
-    // Press Spacebar to trigger animation smoothly during screen recording
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-        startAnimation();
-      }
-    });
-  </script>
+/* ---------- Init ---------- */
+fillForm(); fit(); renderStatic();
+if(!S.url||!S.key){ setStatus('warn','Add Supabase URL and key in Settings'); tab('set'); } else refresh(false);
+timer=setInterval(()=>{ if(!document.hidden) refresh(false); },60000);   // fresh data every 60 s
+})();
+</script>
 </body>
 </html>
