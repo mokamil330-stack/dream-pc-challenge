@@ -1,332 +1,837 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="hi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101a32">
-  <title>Dream PC Challenge | Support My Video Editing PC</title>
-  <meta name="description" content="Support the 30-Day Dream Video Editing PC Challenge. View campaign progress, sponsor PC components, and support the project.">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dream Editing PC Challenge - Video Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    :root{--navy:#101a32;--navy2:#1b2b4c;--blue:#4169e1;--green:#19a76b;--ink:#182238;--muted:#68758b;--line:#e5eaf1;--bg:#f4f7fb;--white:#fff;--amber:#a65d00}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-    button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;font-weight:700}
-    a{color:inherit}.wrap{width:min(1100px,calc(100% - 30px));margin:auto}
-    header{background:var(--navy);color:white;padding:16px 0}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;letter-spacing:.06em;font-size:14px}.menu-wrap{position:relative}
-    .dots{background:#263757;color:white;font-size:22px;line-height:1;padding:8px 13px}.menu{display:none;position:absolute;right:0;top:45px;background:white;color:var(--ink);width:210px;border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 35px #0002;z-index:5;overflow:hidden}.menu.show{display:block}.menu button{display:block;width:100%;text-align:left;background:white;border-radius:0;color:var(--ink);font-weight:600}.menu button:hover{background:#f1f5fa}
-    .hero{background:linear-gradient(135deg,#101a32,#203d70);color:white;padding:38px 0 30px}.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:center}
-    .eyebrow{color:#9fbcff;font-weight:800;letter-spacing:.13em;text-transform:uppercase;font-size:11px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:10px 0}.hero p{color:#d7e0f2;max-width:650px;margin:12px 0 20px}
-    .panel{background:white;color:var(--ink);border-radius:20px;padding:20px;box-shadow:0 16px 35px #08152b30}.stat-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.08em}.big{font-size:34px;font-weight:900;letter-spacing:-.04em;margin:3px 0}.sub{font-size:12px;color:var(--muted)}.track{height:11px;background:#e9eef5;border-radius:99px;overflow:hidden;margin:13px 0 7px}.fill{height:100%;width:0;background:linear-gradient(90deg,#18a56c,#57ce9b);border-radius:99px;transition:width .4s}
-    .row{display:flex;justify-content:space-between;gap:12px;align-items:center}.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.mini{background:#f3f6fb;border-radius:13px;padding:12px}.mini b{display:block;font-size:19px}.mini span{font-size:11px;color:var(--muted)}
-    main{padding:26px 0 50px}.section{margin:26px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}.section h2{margin:0;font-size:23px}.muted{color:var(--muted)}.notice{background:#fff8e9;border:1px solid #f3dfb6;color:#76501b;padding:12px 14px;border-radius:13px;font-size:13px;margin-top:14px}
-    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 5px 18px #1b2b4c08}.card h3{margin:0 0 5px}.card p{margin:5px 0;color:var(--muted);font-size:13px}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#eef3ff;color:#3156ad;font-size:11px;font-weight:800}.pill.green{background:#e6f7ef;color:#137447}.pill.amber{background:#fff3df;color:#9a5a00}
-    .component-img{width:100%;height:140px;object-fit:contain;background:#f7f9fc;border-radius:12px;margin-bottom:12px}.price{font-size:22px;font-weight:900;margin:8px 0}.btn{background:var(--blue);color:white}.btn.green{background:var(--green)}.btn.light{background:#edf2fa;color:#233451}.btn.outline{background:white;border:1px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1;min-width:125px}
-    .support-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.upi-box{background:white;border:1px solid var(--line);border-radius:17px;padding:18px}.upi-id{font-weight:900;font-size:18px;word-break:break-word}.qr{display:block;width:190px;height:190px;object-fit:contain;margin:12px auto;border:1px dashed #d7deea;border-radius:12px;background:#fafcff}.empty-qr{height:190px;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:20px}
-    .supporters{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden}.supporter{padding:12px 15px;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.supporter:last-child{border-bottom:0}.rank{color:var(--muted);width:25px;display:inline-block}.amount{font-weight:800}
-    footer{background:#101a32;color:#d7e0f2;padding:24px 0;font-size:12px}.hidden{display:none!important}
-    .modal-bg{position:fixed;inset:0;background:#071226aa;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modal-bg.show{display:flex}.modal{background:white;border-radius:18px;padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto}.modal h2{margin-top:0}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:12px;font-weight:800;color:#4c5b72}.field input,.field textarea,.field select{width:100%;border:1px solid #d9e0ea;border-radius:10px;padding:11px;background:white}.field textarea{min-height:75px}.adminbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#14213b;color:white;padding:11px 16px;border-radius:12px;z-index:50;display:none;max-width:90%;text-align:center}
-    @media(max-width:760px){.hero-grid,.support-grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.hero{padding:28px 0}.panel{max-width:100%}}
-    @media(max-width:480px){.cards{grid-template-columns:1fr}.wrap{width:min(100% - 22px,1100px)}.section h2{font-size:20px}.big{font-size:30px}.admin-grid{grid-template-columns:1fr}}
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --gold-1: #ffd700;
+      --gold-2: #ff9d00;
+      --cyan: #38bdf8;
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #04060b;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      padding: 16px;
+    }
+
+    /* 9:16 Reels / Shorts Canvas */
+    .stage-wrapper {
+      position: relative;
+      width: 390px;
+      height: 693px; /* Exact 9:16 ratio */
+      background: radial-gradient(circle at 50% 20%, #162038 0%, #090d16 65%, #05070c 100%);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 215, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 18px 16px 18px;
+      user-select: none;
+    }
+
+    /* Fullscreen Clean Record Mode */
+    body.record-mode {
+      padding: 0;
+      background: #000;
+    }
+    body.record-mode .control-panel {
+      display: none !important;
+    }
+    body.record-mode .stage-wrapper {
+      width: 100vw;
+      height: 100vh;
+      max-width: 56.25vh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Ambient Bokeh Particles */
+    .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 215, 0, 0.35), transparent 70%);
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105%) scale(0.8); opacity: 0; }
+      30% { opacity: 0.7; }
+      100% { transform: translateY(-20%) scale(1.2); opacity: 0; }
+    }
+
+    /* Top Header Zone */
+    .header-zone {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .day-pill {
+      display: inline-block;
+      padding: 5px 22px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid var(--gold-1);
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .day-pill span {
+      color: var(--gold-1);
+    }
+    .goal-title {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #e2e8f0;
+      text-transform: uppercase;
+    }
+    .pc-badge {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #090d16;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* Progress Section */
+    .progress-zone {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 10px 14px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+    .collected-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+    }
+    .collected-amount {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #ffffff 20%, #ffd700 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 2px 0 8px 0;
+    }
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ffd700, #fef08a);
+      border-radius: 999px;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.8);
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 6px;
+      color: #cbd5e1;
+    }
+    .bar-meta strong {
+      color: var(--gold-1);
+    }
+
+    /* Center Main Stage */
+    .main-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+
+    .top-supporter-box {
+      background: linear-gradient(135deg, #f59e0b 0%, #ffd700 50%, #d97706 100%);
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 10px 14px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.35);
+      transform: scale(0.92);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .top-supporter-box.visible {
+      transform: scale(1);
+      opacity: 1;
+    }
+    .top-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .top-name {
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 1px;
+    }
+    .top-amt {
+      font-size: 18px;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.14);
+      display: inline-block;
+      padding: 1px 12px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .supporters-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 195px;
+      overflow: hidden;
+    }
+    .supporter-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 11px;
+      padding: 7px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    .supporter-card .amt {
+      color: #059669;
+      font-weight: 800;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Scene Banner Caption */
+    .scene-caption {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fde68a;
+      min-height: 18px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Bottom Engagement Zone (QR + Avatar) */
+    .bottom-zone {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      padding-right: 26px; /* Safe margin for Shorts/Reels right icons */
+    }
+
+    .qr-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 7px;
+      width: 126px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+      border: 2px solid var(--gold-1);
+      animation: pulseBorder 2.2s infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 215, 0, 0.35); }
+      50% { box-shadow: 0 0 24px rgba(255, 215, 0, 0.85); }
+    }
+    .qr-header {
+      background: #0f172a;
+      color: #ffd700;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 7px;
+      margin-bottom: 5px;
+    }
+    .qr-card img {
+      width: 106px;
+      height: 106px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
+    /* Animated SVG Character */
+    .avatar-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+    .speech-bubble {
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    .avatar-svg {
+      width: 145px;
+      height: 145px;
+      animation: idleBounce 2.4s ease-in-out infinite;
+    }
+    @keyframes idleBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Control Panel (Editor Side) */
+    .control-panel {
+      width: 390px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .control-panel h2 {
+      font-size: 17px;
+      color: var(--gold-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input, textarea {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--gold-1);
+    }
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-play {
+      background: linear-gradient(135deg, #ffd700, #f59e0b);
+      color: #090d16;
+    }
+    .btn-record {
+      background: #38bdf8;
+      color: #090d16;
+    }
+    .btn-save {
+      background: #10b981;
+      color: #fff;
+    }
+    .hint {
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    /* Exit Record Floating Button (only appears on hover in record mode) */
+    .exit-record {
+      display: none;
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      opacity: 0.25;
+    }
+    .exit-record:hover { opacity: 1; }
+    body.record-mode .exit-record { display: block; }
+
+    @media (max-width: 840px) {
+      body { flex-direction: column; }
+      .control-panel { width: 390px; max-width: 95vw; }
+    }
   </style>
 </head>
 <body>
-<header>
-  <div class="wrap top">
-    <div class="brand">🖥️ DREAM PC CHALLENGE</div>
-    <div class="menu-wrap">
-      <button class="dots" id="dotsBtn" aria-label="More options">⋮</button>
-      <div class="menu" id="menu">
-        <button onclick="document.querySelector('#components').scrollIntoView({behavior:'smooth'});closeMenu()">🧩 PC Components</button>
-        <button onclick="document.querySelector('#support').scrollIntoView({behavior:'smooth'});closeMenu()">💚 Support the Challenge</button>
-        <button onclick="sharePage();closeMenu()">↗ Share Website</button>
+
+  <button class="exit-record" onclick="toggleRecordMode()">Exit Fullscreen</button>
+
+  <!-- 9:16 VIDEO STAGE -->
+  <div class="stage-wrapper" id="stage">
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <div class="header-zone">
+      <div class="day-pill">DAY <span id="dispDay">03</span> / <span id="dispTotalDays">30</span></div>
+      <div class="goal-title">
+        <span class="pc-badge">🖥️ EDITING PC</span>
+        <span id="dispGoalTitle">DREAM VIDEO EDITING PC</span>
+      </div>
+    </div>
+
+    <!-- Live Counter & Progress Bar -->
+    <div class="progress-zone">
+      <div class="collected-label">TOTAL COLLECTED</div>
+      <div class="collected-amount" id="dispTotal">₹0.00</div>
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+      <div class="bar-meta">
+        <span><strong id="dispPercent">0%</strong> Complete</span>
+        <span>TARGET: <strong id="dispTarget">₹50,000</strong></span>
+      </div>
+    </div>
+
+    <!-- Center Stage: Top Supporter + List -->
+    <div class="main-stage">
+      <div class="scene-caption" id="sceneCaption">Supporting my Dream Video Editing PC ❤️</div>
+
+      <div class="top-supporter-box" id="topSupporterBox">
+        <div class="top-tag">👑 TODAY'S TOP SUPPORTER ❤️</div>
+        <div class="top-name" id="topName">—</div>
+        <div class="top-amt" id="topAmt">₹0</div>
+      </div>
+
+      <div class="supporters-list" id="supportersList"></div>
+    </div>
+
+    <!-- Bottom Zone: QR + Character -->
+    <div class="bottom-zone">
+      <div class="qr-card">
+        <div class="qr-header">Scan & Support ❤️</div>
+        <img id="qrPreview" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=yourupi@okaxis&pn=EditingPC" alt="UPI QR Code" />
+      </div>
+
+      <div class="avatar-box">
+        <div class="speech-bubble" id="speechBubble">Dil se shukriya! 🙏</div>
+        <!-- Custom Animated Character SVG -->
+        <svg class="avatar-svg" viewBox="0 0 200 200" id="characterSvg">
+          <!-- Glowing aura -->
+          <circle cx="100" cy="110" r="72" fill="rgba(56, 189, 248, 0.12)" />
+          <!-- Hoodie Body -->
+          <path d="M45 195 C45 152, 155 152, 155 195 Z" fill="#2563eb" />
+          <path d="M75 156 L100 182 L125 156" fill="#1d4ed8" />
+          <!-- Neck -->
+          <rect x="88" y="132" width="24" height="24" rx="10" fill="#f6c39b" />
+          <!-- Head -->
+          <rect x="62" y="58" width="76" height="82" rx="36" fill="#fbd1ae" />
+          <!-- Hair -->
+          <path d="M58 92 C56 48, 144 48, 142 92 C136 68, 115 62, 100 66 C82 62, 65 70, 58 92 Z" fill="#1e293b" />
+          <!-- Headphones -->
+          <path d="M54 96 C54 44, 146 44, 146 96" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
+          <rect x="46" y="82" width="14" height="32" rx="7" fill="#38bdf8" />
+          <rect x="140" y="82" width="14" height="32" rx="7" fill="#38bdf8" />
+          <!-- Eyes (Dynamic) -->
+          <g id="eyesNormal">
+            <circle cx="84" cy="96" r="5" fill="#0f172a" />
+            <circle cx="116" cy="96" r="5" fill="#0f172a" />
+            <circle cx="86" cy="94" r="1.5" fill="#fff" />
+            <circle cx="118" cy="94" r="1.5" fill="#fff" />
+          </g>
+          <g id="eyesHappy" style="display:none;">
+            <path d="M77 97 Q84 89 91 97" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M109 97 Q116 89 123 97" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+          </g>
+          <!-- Cheeks -->
+          <ellipse cx="75" cy="107" rx="6" ry="3.5" fill="#fb7185" opacity="0.55" />
+          <ellipse cx="125" cy="107" rx="6" ry="3.5" fill="#fb7185" opacity="0.55" />
+          <!-- Mouth -->
+          <path id="mouth" d="M88 114 Q100 125 112 114" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+          <!-- Namaste Hands -->
+          <g id="handsNamaste">
+            <path d="M90 175 L100 144 L110 175 Z" fill="#fbd1ae" stroke="#d99b6c" stroke-width="2" />
+            <line x1="100" y1="145" x2="100" y2="175" stroke="#d99b6c" stroke-width="1.5" />
+          </g>
+        </svg>
       </div>
     </div>
   </div>
-</header>
 
-<section class="hero">
-  <div class="wrap hero-grid">
+  <!-- CONTROL PANEL -->
+  <div class="control-panel">
+    <h2>
+      <span>🎬 Editing PC Challenge Studio</span>
+    </h2>
+
+    <div class="grid-2">
+      <div>
+        <label>Current Day</label>
+        <input type="number" id="inDay" value="3" min="1" />
+      </div>
+      <div>
+        <label>Total Challenge Days</label>
+        <input type="number" id="inTotalDays" value="30" min="1" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Previous Total (₹)</label>
+        <input type="number" id="inPrevTotal" value="72.17" step="0.01" />
+      </div>
+      <div>
+        <label>Editing PC Target (₹)</label>
+        <input type="number" id="inTarget" value="50000" step="100" />
+      </div>
+    </div>
+
     <div>
-      <div class="eyebrow">30-DAY CHALLENGE</div>
-      <h1>Help Build My Dream<br>Video Editing PC</h1>
-      <p>Aapka chhota sa support mere video editing setup ke sapne ko poora karne mein madad karega. Aap chahein to general contribution karein ya kisi PC component ko sponsor karein.</p>
-      <button class="btn green" onclick="document.querySelector('#support').scrollIntoView({behavior:'smooth'})">Support Now</button>
+      <label>Challenge Title</label>
+      <input type="text" id="inTitle" value="DREAM VIDEO EDITING PC" />
     </div>
-    <div class="panel">
-      <div class="stat-label">PUBLIC CAMPAIGN MILESTONE</div>
-      <div class="big" id="publicProgressText">₹0 / ₹60,000</div>
-      <div class="track"><div class="fill" id="progressFill"></div></div>
-      <div class="row sub"><span id="progressPercent">0% of public milestone</span><span>₹60,000 milestone</span></div>
-      <div class="mini-grid">
-        <div class="mini"><b id="actualTotal">₹0</b><span>Verified contributions</span></div>
-        <div class="mini"><b id="challengeDay">Day 1 / 30</b><span>Challenge timeline</span></div>
-      </div>
-      <div class="notice" id="completionNotice">Public milestone ₹60,000 hai. Campaign ₹1,00,000 verified collection tak active rahega.</div>
-      <div class="sub" style="margin-top:10px" id="completionStatus">Campaign active — challenge abhi complete nahi hua.</div>
+
+    <div>
+      <label>Today's Supporters (Format: Name, Amount per line)</label>
+      <textarea id="inSupporters">Amit, 10
+Kumarji, 5
+Ramesh, 1.60
+Sarfaraj, 46
+Priya, 2</textarea>
     </div>
+
+    <div>
+      <label>Upload Your UPI QR Code Image</label>
+      <input type="file" id="inQrFile" accept="image/*" />
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-play" onclick="startAnimation()">▶ Play Animation</button>
+      <button class="btn-record" onclick="toggleRecordMode()">📱 Clean Screen (Record)</button>
+      <button class="btn-save" onclick="saveData()">💾 Save</button>
+    </div>
+
+    <p class="hint">
+      <strong>Record Tip:</strong> Pehle <b>Clean Screen (Record)</b> dabayein, phir screen recorder on karke <b>Spacebar</b> dabayein—animation sound effects ke saath chalega!
+    </p>
   </div>
-</section>
 
-<main class="wrap">
-  <section class="section" id="support">
-    <div class="section-head"><div><h2>Support My Dream PC</h2><div class="muted">UPI ID ya QR code se contribution karein.</div></div></div>
-    <div class="support-grid">
-      <div class="upi-box">
-        <div class="stat-label">CUSTOM UPI ID</div>
-        <div class="upi-id" id="upiText">DreamPC60000@airtel</div>
-        <div class="actions">
-          <button class="btn" onclick="copyUPI()">Copy UPI ID</button>
-          <button class="btn light" onclick="payGeneral()">Pay via UPI App</button>
-        </div>
-        <p class="sub">Payment karne ke baad transaction ID/UTR apne paas rakhein. Website par contribution verification ke baad hi count hoga.</p>
-      </div>
-      <div class="upi-box">
-        <div class="stat-label">SCAN & PAY</div>
-        <div id="qrHolder" class="empty-qr">Admin ke QR Code upload karne ke baad yahan dikhega.</div>
-        <div class="sub" style="text-align:center">QR payment status manual verification ke baad update hoga.</div>
-      </div>
-    </div>
-    <div class="notice">Payment integration abhi manual verification mode mein hai. Airtel Payments Bank se written confirmation milne ke baad hi public payment collection activate karein.</div>
-  </section>
+  <script>
+    // Generate Ambient Particles
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 14 + 6;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (Math.random() * 6 + 5) + 's';
+      p.style.animationDelay = (Math.random() * 5) + 's';
+      particlesContainer.appendChild(p);
+    }
 
-  <section class="section" id="components">
-    <div class="section-head"><div><h2>🧩 Sponsor a PC Component</h2><div class="muted">Poora component sponsor karein ya apni marzi ka amount contribute karein.</div></div></div>
-    <div id="componentList" class="cards"><div class="card muted">Components load ho rahe hain…</div></div>
-  </section>
+    // Simple Web Audio Sound Effects (Coin Pop & Victory Chime)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playCoinSound() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(987.77, audioCtx.currentTime); // B5
+      osc.frequency.setValueAtTime(1318.51, audioCtx.currentTime + 0.07); // E6
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    }
 
-  <section class="section" id="supporters">
-    <div class="section-head"><div><h2>💚 Our Supporters</h2><div class="muted">Verified contributions aur supporter leaderboard.</div></div></div>
-    <div id="supporterList" class="supporters"><div class="supporter muted">Supporter list load ho rahi hai…</div></div>
-  </section>
+    function playVictorySound() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.5);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + idx * 0.08);
+        osc.stop(audioCtx.currentTime + idx * 0.08 + 0.5);
+      });
+    }
 
-  <section class="section" id="updates">
-    <div class="section-head"><div><h2>Challenge Updates</h2><div class="muted">PC purchase aur challenge ki progress yahan share hogi.</div></div></div>
-    <div class="card"><p id="campaignDescription">Har contribution ka record verify karke update kiya jayega. Thank you for supporting the Dream PC Challenge!</p></div>
-  </section>
-</main>
+    // Load Saved Settings from LocalStorage
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = JSON.parse(localStorage.getItem('editingPcChallengeData') || '{}');
+      if (saved.day) document.getElementById('inDay').value = saved.day;
+      if (saved.totalDays) document.getElementById('inTotalDays').value = saved.totalDays;
+      if (saved.prevTotal !== undefined) document.getElementById('inPrevTotal').value = saved.prevTotal;
+      if (saved.target) document.getElementById('inTarget').value = saved.target;
+      if (saved.title) document.getElementById('inTitle').value = saved.title;
+      if (saved.supporters) document.getElementById('inSupporters').value = saved.supporters;
+      if (saved.qrDataUrl) document.getElementById('qrPreview').src = saved.qrDataUrl;
+      syncStaticUI();
+    });
 
-<footer><div class="wrap">Dream PC Challenge · Contributions are recorded only after verification. Please support voluntarily and review component details before contributing.</div></footer>
+    // Handle QR Image Upload
+    document.getElementById('inQrFile').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        document.getElementById('qrPreview').src = ev.target.result;
+        saveData(ev.target.result);
+      };
+      reader.readAsDataURL(file);
+    });
 
-<!-- Admin is opened only through the private route configured below. There is no public admin button. -->
-<div class="modal-bg" id="adminGate">
-  <div class="modal">
-    <div class="row"><h2>Private Admin Login</h2><button class="btn light" onclick="hideAdmin()">Close</button></div>
-    <p class="muted">Admin account se sign in karein. Sirf configured admin user ko dashboard access milega.</p>
-    <div class="field"><label>Email</label><input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email"></div>
-    <div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
-    <button class="btn" style="width:100%" onclick="adminLogin()">Login</button>
-    <p class="sub" id="loginMessage"></p>
-  </div>
-</div>
+    function saveData(customQr) {
+      const existing = JSON.parse(localStorage.getItem('editingPcChallengeData') || '{}');
+      const data = {
+        day: document.getElementById('inDay').value,
+        totalDays: document.getElementById('inTotalDays').value,
+        prevTotal: document.getElementById('inPrevTotal').value,
+        target: document.getElementById('inTarget').value,
+        title: document.getElementById('inTitle').value,
+        supporters: document.getElementById('inSupporters').value,
+        qrDataUrl: customQr || existing.qrDataUrl || ''
+      };
+      localStorage.setItem('editingPcChallengeData', JSON.stringify(data));
+      syncStaticUI();
+    }
 
-<div class="modal-bg" id="adminPanel">
-  <div class="modal">
-    <div class="row"><h2>Admin Dashboard</h2><button class="btn light" onclick="adminLogout()">Logout</button></div>
-    <div class="adminbar">
-      <button class="btn" onclick="showAdminTab('supporterTab')">Add Contribution</button>
-      <button class="btn light" onclick="showAdminTab('componentTab')">Add Component</button>
-      <button class="btn light" onclick="showAdminTab('settingsTab')">Campaign Settings</button>
-    </div>
-    <div id="supporterTab">
-      <h3>Add verified contribution</h3>
-      <div class="field"><label>Supporter name</label><input id="sName" placeholder="Name or Anonymous"></div>
-      <div class="field"><label>Amount (₹)</label><input id="sAmount" type="number" min="1" placeholder="500"></div>
-      <div class="field"><label>Contribution type</label><select id="sType"><option value="general">General contribution</option><option value="component">Component sponsorship</option></select></div>
-      <div class="field"><label>Component (optional)</label><select id="sComponent"><option value="">General fund</option></select></div>
-      <div class="field"><label>UTR / Transaction reference</label><input id="sUtr" placeholder="Optional transaction ID"></div>
-      <button class="btn green" onclick="addContribution()">Save verified contribution</button>
-      <h3 style="margin-top:22px">Recent entries</h3><div id="adminEntries" class="supporters"></div>
-    </div>
-    <div id="componentTab" class="hidden">
-      <h3>Add / update component</h3>
-      <input id="cId" type="hidden">
-      <div class="field"><label>Component name</label><input id="cName" placeholder="Graphics Card (GPU)"></div>
-      <div class="admin-grid">
-        <div class="field"><label>Price (₹)</label><input id="cPrice" type="number" min="1"></div>
-        <div class="field"><label>Category</label><input id="cCategory" placeholder="GPU / CPU / RAM"></div>
-      </div>
-      <div class="field"><label>Product shopping link</label><input id="cUrl" type="url" placeholder="https://..."></div>
-      <div class="field"><label>Image URL</label><input id="cImage" type="url" placeholder="https://..."></div>
-      <div class="field"><label>Specifications / details</label><textarea id="cSpecs"></textarea></div>
-      <div class="actions"><button class="btn green" onclick="saveComponent()">Save component</button><button class="btn light" onclick="clearComponentForm()">Clear</button></div>
-      <div id="adminComponents" style="margin-top:15px"></div>
-    </div>
-    <div id="settingsTab" class="hidden">
-      <h3>Campaign settings</h3>
-      <div class="field"><label>Campaign title</label><input id="setTitle"></div>
-      <div class="admin-grid">
-        <div class="field"><label>Public milestone (₹)</label><input id="setPublicTarget" type="number"></div>
-        <div class="field"><label>Completion goal (₹)</label><input id="setCompletionTarget" type="number"></div>
-      </div>
-      <div class="field"><label>UPI ID</label><input id="setUpi"></div>
-      <div class="field"><label>QR Code image URL (upload image to public challenge-assets bucket first)</label><input id="setQr" type="url"></div>
-      <div class="field"><label>Challenge start date</label><input id="setStart" type="date"></div>
-      <div class="field"><label>Campaign description</label><textarea id="setDescription"></textarea></div>
-      <button class="btn green" onclick="saveSettings()">Save settings</button>
-    </div>
-    <p class="sub" id="adminMessage"></p>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
+    function parseSupporters() {
+      const raw = document.getElementById('inSupporters').value.trim();
+      if (!raw) return [];
+      return raw.split('\n').map(line => {
+        const parts = line.split(',');
+        const name = (parts[0] || 'Supporter').trim();
+        const amt = parseFloat((parts[1] || '0').replace(/[^0-9.]/g, '')) || 0;
+        return { name, amt };
+      }).filter(item => item.amt > 0);
+    }
 
-<script>
-/* ===================== REQUIRED SETUP =====================
-   1) Paste Supabase Project URL and anon/public key.
-   2) Paste your Supabase Auth admin user's UUID in ADMIN_UID.
-   3) Change ADMIN_ROUTE_KEY to a long random phrase. This only hides
-      the route from casual visitors; Supabase Auth + RLS provide security.
-   Never paste the service_role key into this file.
-*/
-const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-const ADMIN_UID = "PASTE_ADMIN_AUTH_USER_UUID_HERE";
-const ADMIN_ROUTE_KEY = "CHANGE-THIS-TO-A-LONG-RANDOM-PRIVATE-ROUTE";
-const DEFAULT_UPI = "DreamPC60000@airtel";
-const PUBLIC_TARGET_DEFAULT = 60000;
-const COMPLETION_TARGET_DEFAULT = 100000;
+    function formatINR(num) {
+      return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    }
 
-let sb = null, currentUser = null, settings = null, components = [], supporters = [];
-const configured = !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
-if (configured) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    function setExpression(type) {
+      const normal = document.getElementById('eyesNormal');
+      const happy = document.getElementById('eyesHappy');
+      const bubble = document.getElementById('speechBubble');
+      if (type === 'happy') {
+        normal.style.display = 'none';
+        happy.style.display = 'block';
+        bubble.textContent = 'Thank you so much! ❤️';
+      } else if (type === 'top') {
+        normal.style.display = 'none';
+        happy.style.display = 'block';
+        bubble.textContent = '👑 Top Supporter! 🔥';
+      } else {
+        normal.style.display = 'block';
+        happy.style.display = 'none';
+        bubble.textContent = 'Editing PC Dream! 🙏';
+      }
+    }
 
-function money(n){return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:0})}
-function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";setTimeout(()=>el.style.display="none",3000)}
-function closeMenu(){document.getElementById("menu").classList.remove("show")}
-document.getElementById("dotsBtn").addEventListener("click",()=>document.getElementById("menu").classList.toggle("show"));
-document.addEventListener("click",e=>{if(!e.target.closest(".menu-wrap"))closeMenu()});
-function sharePage(){if(navigator.share)navigator.share({title:document.title,url:location.href}).catch(()=>{});else{navigator.clipboard?.writeText(location.href);toast("Website link copied")}}
-function copyUPI(){navigator.clipboard?.writeText(settings?.upi_id||DEFAULT_UPI).then(()=>toast("UPI ID copied")).catch(()=>toast("UPI ID: "+(settings?.upi_id||DEFAULT_UPI)))}
-function payGeneral(){const upi=settings?.upi_id||DEFAULT_UPI;const url=`upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("Dream PC Challenge")}&cu=INR&tn=${encodeURIComponent("Dream PC Challenge contribution")}`;location.href=url}
-function payComponent(c,amount){const upi=settings?.upi_id||DEFAULT_UPI;const url=`upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("Dream PC Challenge")}&am=${encodeURIComponent(amount)}&cu=INR&tn=${encodeURIComponent("PC component: "+c.name)}`;location.href=url}
-function safeText(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function routeAllowed(){const params=new URLSearchParams(location.search);return params.get("admin")===ADMIN_ROUTE_KEY && ADMIN_ROUTE_KEY!=="CHANGE-THIS-TO-A-LONG-RANDOM-PRIVATE-ROUTE"}
-function hideAdmin(){document.getElementById("adminGate").classList.remove("show")}
-function showAdminTab(id){["supporterTab","componentTab","settingsTab"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
-async function adminLogin(){
-  if(!sb){document.getElementById("loginMessage").textContent="Pehle Supabase settings configure karein.";return}
-  const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
-  const {data,error}=await sb.auth.signInWithPassword({email,password});
-  if(error){document.getElementById("loginMessage").textContent=error.message;return}
-  if(!ADMIN_UID.includes("-") || data.user.id!==ADMIN_UID){await sb.auth.signOut();document.getElementById("loginMessage").textContent="Is account ko admin permission nahi hai.";return}
-  currentUser=data.user;hideAdmin();document.getElementById("adminPanel").classList.add("show");await loadAdminData();toast("Admin login successful");
-}
-async function adminLogout(){if(sb)await sb.auth.signOut();currentUser=null;document.getElementById("adminPanel").classList.remove("show");toast("Logged out")}
-function isAdmin(){return !!currentUser && currentUser.id===ADMIN_UID && ADMIN_UID.includes("-")}
-async function loadSettings(){
-  if(!sb){settings={public_target:PUBLIC_TARGET_DEFAULT,completion_target:COMPLETION_TARGET_DEFAULT,upi_id:DEFAULT_UPI,title:"Dream PC Challenge",description:"Support my Dream Video Editing PC Challenge.",qr_url:"",challenge_start:null};renderSettings();return}
-  const {data,error}=await sb.from("challenge_settings").select("*").eq("id",1).maybeSingle();
-  if(error)console.warn(error);
-  settings=data||{public_target:PUBLIC_TARGET_DEFAULT,completion_target:COMPLETION_TARGET_DEFAULT,upi_id:DEFAULT_UPI,title:"Dream PC Challenge",description:"Support my Dream Video Editing PC Challenge.",qr_url:"",challenge_start:null};
-  renderSettings();
-}
-function renderSettings(){
-  document.title=(settings.title||"Dream PC Challenge")+" | Support My Video Editing PC";
-  document.getElementById("upiText").textContent=settings.upi_id||DEFAULT_UPI;
-  document.getElementById("campaignDescription").textContent=settings.description||"Thank you for supporting the Dream PC Challenge!";
-  const qr=document.getElementById("qrHolder");
-  if(settings.qr_url){qr.className="";qr.innerHTML=`<img class="qr" alt="UPI payment QR code" src="${safeText(settings.qr_url)}">`}
-  else{qr.className="empty-qr";qr.textContent="Admin ke QR Code upload karne ke baad yahan dikhega."}
-  document.getElementById("setTitle").value=settings.title||"Dream PC Challenge";
-  document.getElementById("setPublicTarget").value=settings.public_target||60000;
-  document.getElementById("setCompletionTarget").value=settings.completion_target||100000;
-  document.getElementById("setUpi").value=settings.upi_id||DEFAULT_UPI;
-  document.getElementById("setQr").value=settings.qr_url||"";
-  document.getElementById("setStart").value=settings.challenge_start||"";
-  document.getElementById("setDescription").value=settings.description||"";
-}
-async function loadPublicData(){
-  await loadSettings();
-  if(!sb){renderComponents([]);renderSupporters([]);renderProgress(0);return}
-  const [cr,sr]=await Promise.all([
-    sb.from("components").select("*").eq("active",true).order("sort_order",{ascending:true}),
-    sb.from("supporters").select("id,name,amount,component_id,created_at").eq("verified",true).order("created_at",{ascending:false}).limit(100)
-  ]);
-  if(cr.error)console.warn(cr.error);if(sr.error)console.warn(sr.error);
-  components=cr.data||[];supporters=sr.data||[];
-  renderComponents(components);renderSupporters(supporters);
-  const total=supporters.reduce((a,s)=>a+Number(s.amount||0),0);renderProgress(total);
-}
-function renderProgress(total){
-  const pub=Number(settings?.public_target||60000),goal=Number(settings?.completion_target||100000);
-  const pct=pub>0?total/pub*100:0,complete=total>=goal;
-  document.getElementById("publicProgressText").textContent=`${money(total)} / ${money(pub)}`;
-  document.getElementById("actualTotal").textContent=money(total);
-  document.getElementById("progressPercent").textContent=`${pct.toFixed(1)}% of public milestone`;
-  document.getElementById("progressFill").style.width=Math.min(100,pct)+"%";
-  document.getElementById("completionNotice").textContent=`₹${pub.toLocaleString("en-IN")} public milestone hai. Campaign ₹${goal.toLocaleString("en-IN")} verified collection tak active rahega.`;
-  document.getElementById("completionStatus").textContent=complete?"🎉 Challenge Complete — ₹1 lakh goal achieved!":"Campaign active — ₹1 lakh verified collection hone par hi complete hoga.";
-  const start=settings?.challenge_start?new Date(settings.challenge_start+"T00:00:00"):null;
-  const day=start?Math.max(1,Math.min(30,Math.floor((Date.now()-start.getTime())/86400000)+1)):1;
-  document.getElementById("challengeDay").textContent=`Day ${day} / 30`;
-}
-function renderComponents(items){
-  const box=document.getElementById("componentList");
-  if(!items.length){box.innerHTML='<div class="card muted">Abhi components add nahi kiye gaye. Admin Panel se components add honge.</div>';return}
-  box.innerHTML=items.map(c=>{
-    const funded=supporters.filter(s=>Number(s.component_id)===Number(c.id)).reduce((a,s)=>a+Number(s.amount||0),0);
-    const price=Number(c.price||0),pct=price?Math.min(100,funded/price*100):0,done=price>0&&funded>=price;
-    const image=c.image_url?`<img class="component-img" src="${safeText(c.image_url)}" alt="${safeText(c.name)}">`:`<div class="component-img" style="display:grid;place-items:center;font-size:48px">🖥️</div>`;
-    const product=c.product_url?`<a class="btn light" style="text-decoration:none;text-align:center;display:block" href="${safeText(c.product_url)}" target="_blank" rel="noopener">View Product & Price ↗</a>`:"";
-    return `<article class="card">${image}<div class="row"><span class="pill">${safeText(c.category||"PC Part")}</span><span class="pill ${done?"green":"amber"}">${done?"Funded":"Needed"}</span></div><h3 style="margin-top:10px">${safeText(c.name)}</h3><div class="price">${money(price)}</div><p>${safeText(c.specs||"")}</p><div class="track"><div class="fill" style="width:${pct}%"></div></div><div class="row sub"><span>${money(funded)} funded</span><span>${pct.toFixed(0)}%</span></div>${product}<div class="actions"><button class="btn green" ${done?"disabled":""} onclick="sponsorFull(${Number(c.id)})">Sponsor Full</button><button class="btn light" ${done?"disabled":""} onclick="sponsorPartial(${Number(c.id)})">Contribute Any</button></div></article>`
-  }).join("");
-}
-function renderSupporters(items){
-  const box=document.getElementById("supporterList");
-  if(!items.length){box.innerHTML='<div class="supporter muted">Abhi verified supporters nahi hain. Aapka naam yahan contribution verify hone ke baad dikhega.</div>';return}
-  const grouped={};items.forEach(s=>{const name=s.name||"Anonymous";grouped[name]=(grouped[name]||0)+Number(s.amount||0)});
-  const top=Object.entries(grouped).sort((a,b)=>b[1]-a[1]).slice(0,20);
-  box.innerHTML=top.map(([name,amount],i)=>`<div class="supporter"><span><span class="rank">#${i+1}</span>${safeText(name)}</span><span class="amount">${money(amount)}</span></div>`).join("");
-}
-function sponsorFull(id){const c=components.find(x=>Number(x.id)===id);if(!c)return;payComponent(c,Number(c.price))}
-function sponsorPartial(id){const c=components.find(x=>Number(x.id)===id);if(!c)return;const amount=Number(prompt("Kitna amount contribute karna chahenge? (₹)"));if(!amount||amount<1||!Number.isFinite(amount))return;payComponent(c,amount)}
-async function loadAdminData(){
-  if(!isAdmin())return;
-  await loadPublicData();
-  const sel=document.getElementById("sComponent");sel.innerHTML='<option value="">General fund</option>'+components.map(c=>`<option value="${c.id}">${safeText(c.name)}</option>`).join("");
-  const recent=await sb.from("supporters").select("*").order("created_at",{ascending:false}).limit(20);
-  document.getElementById("adminEntries").innerHTML=(recent.data||[]).map(s=>`<div class="supporter"><span>${safeText(s.name)} · ${money(s.amount)} ${s.verified?"✓":"Pending"}</span><button class="btn light" onclick="deleteContribution(${s.id})">Delete</button></div>`).join("")||'<div class="supporter muted">No entries yet</div>';
-  document.getElementById("adminComponents").innerHTML=components.map(c=>`<div class="supporter"><span>${safeText(c.name)} · ${money(c.price)}</span><button class="btn light" onclick="editComponent(${c.id})">Edit</button><button class="btn light" onclick="deleteComponent(${c.id})">Delete</button></div>`).join("");
-}
-async function addContribution(){
-  if(!isAdmin())return;
-  const name=document.getElementById("sName").value.trim()||"Anonymous",amount=Number(document.getElementById("sAmount").value),component=document.getElementById("sComponent").value||null;
-  if(!amount||amount<=0){toast("Valid amount enter karein");return}
-  const {error}=await sb.from("supporters").insert({name,amount,component_id:component?Number(component):null,contribution_type:component?"component":"general",utr:document.getElementById("sUtr").value.trim()||null,verified:true});
-  if(error){document.getElementById("adminMessage").textContent=error.message;return}
-  ["sName","sAmount","sUtr"].forEach(id=>document.getElementById(id).value="");toast("Verified contribution saved");await loadAdminData();
-}
-async function deleteContribution(id){if(!isAdmin()||!confirm("Delete this contribution?"))return;const {error}=await sb.from("supporters").delete().eq("id",id);if(error)toast(error.message);else{toast("Entry deleted");await loadAdminData()}}
-function clearComponentForm(){["cId","cName","cPrice","cCategory","cUrl","cImage","cSpecs"].forEach(id=>document.getElementById(id).value="")}
-function editComponent(id){const c=components.find(x=>Number(x.id)===id);if(!c)return;document.getElementById("cId").value=c.id;document.getElementById("cName").value=c.name||"";document.getElementById("cPrice").value=c.price||"";document.getElementById("cCategory").value=c.category||"";document.getElementById("cUrl").value=c.product_url||"";document.getElementById("cImage").value=c.image_url||"";document.getElementById("cSpecs").value=c.specs||"";showAdminTab("componentTab")}
-async function saveComponent(){
-  if(!isAdmin())return;
-  const id=document.getElementById("cId").value;
-  const row={name:document.getElementById("cName").value.trim(),price:Number(document.getElementById("cPrice").value),category:document.getElementById("cCategory").value.trim(),product_url:document.getElementById("cUrl").value.trim()||null,image_url:document.getElementById("cImage").value.trim()||null,specs:document.getElementById("cSpecs").value.trim(),active:true};
-  if(!row.name||!row.price){toast("Component name aur price zaroori hain");return}
-  const q=id?sb.from("components").update(row).eq("id",id):sb.from("components").insert(row);
-  const {error}=await q;if(error){document.getElementById("adminMessage").textContent=error.message;return}
-  clearComponentForm();toast("Component saved");await loadAdminData();
-}
-async function deleteComponent(id){if(!isAdmin()||!confirm("Delete this component?"))return;const {error}=await sb.from("components").delete().eq("id",id);if(error)toast(error.message);else{toast("Component deleted");await loadAdminData()}}
-async function saveSettings(){
-  if(!isAdmin())return;
-  const row={id:1,title:document.getElementById("setTitle").value.trim(),public_target:Number(document.getElementById("setPublicTarget").value),completion_target:Number(document.getElementById("setCompletionTarget").value),upi_id:document.getElementById("setUpi").value.trim(),qr_url:document.getElementById("setQr").value.trim()||null,challenge_start:document.getElementById("setStart").value||null,description:document.getElementById("setDescription").value.trim(),updated_at:new Date().toISOString()};
-  if(row.public_target<=0||row.completion_target<=0||row.completion_target<row.public_target){toast("Targets check karein: completion goal public milestone se kam nahi hona chahiye.");return}
-  const {error}=await sb.from("challenge_settings").upsert(row);
-  if(error){document.getElementById("adminMessage").textContent=error.message;return}
-  toast("Campaign settings saved");await loadPublicData();
-}
-async function start(){
-  if(!configured){settings={public_target:60000,completion_target:100000,upi_id:DEFAULT_UPI,title:"Dream PC Challenge",description:"Support my Dream Video Editing PC Challenge.",qr_url:"",challenge_start:null};renderSettings();renderComponents([]);renderSupporters([]);renderProgress(0);toast("Supabase setup abhi baaki hai.");return}
-  await loadPublicData();
-  const {data}=await sb.auth.getSession();currentUser=data.session?.user||null;
-  if(routeAllowed()){
-    document.getElementById("adminGate").classList.add("show");
-    if(currentUser&&isAdmin()){hideAdmin();document.getElementById("adminPanel").classList.add("show");await loadAdminData()}
-  }
-}
-start();
-</script>
+    function updateProgress(currentTotal, target) {
+      document.getElementById('dispTotal').textContent = formatINR(currentTotal);
+      const pct = Math.min(100, (currentTotal / target) * 100);
+      document.getElementById('barFill').style.width = pct.toFixed(2) + '%';
+      document.getElementById('dispPercent').textContent = pct.toFixed(2) + '%';
+    }
+
+    function syncStaticUI() {
+      const day = String(document.getElementById('inDay').value).padStart(2, '0');
+      const totalDays = document.getElementById('inTotalDays').value;
+      const prevTotal = parseFloat(document.getElementById('inPrevTotal').value) || 0;
+      const target = parseFloat(document.getElementById('inTarget').value) || 50000;
+      const title = document.getElementById('inTitle').value;
+
+      document.getElementById('dispDay').textContent = day;
+      document.getElementById('dispTotalDays').textContent = totalDays;
+      document.getElementById('dispGoalTitle').textContent = title;
+      document.getElementById('dispTarget').textContent = formatINR(target);
+      updateProgress(prevTotal, target);
+    }
+
+    let timers = [];
+    function startAnimation() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+      saveData();
+
+      const prevTotal = parseFloat(document.getElementById('inPrevTotal').value) || 0;
+      const target = parseFloat(document.getElementById('inTarget').value) || 50000;
+      const supporters = parseSupporters();
+
+      const listEl = document.getElementById('supportersList');
+      const topBox = document.getElementById('topSupporterBox');
+      const caption = document.getElementById('sceneCaption');
+
+      listEl.innerHTML = '';
+      topBox.classList.remove('visible');
+      setExpression('normal');
+      caption.textContent = 'Mera sapna: Ek naya Video Editing PC 🖥️';
+
+      let runningTotal = prevTotal;
+      updateProgress(runningTotal, target);
+
+      // Find Top Supporter
+      let topSupporter = null;
+      supporters.forEach(s => {
+        if (!topSupporter || s.amt > topSupporter.amt) topSupporter = s;
+      });
+
+      // Animate each supporter one by one
+      supporters.forEach((s, index) => {
+        const delay = 1800 + index * 1700;
+        const t = setTimeout(() => {
+          caption.textContent = "Today's Supporters ❤️";
+          setExpression('happy');
+          playCoinSound();
+
+          runningTotal += s.amt;
+          updateProgress(runningTotal, target);
+
+          const card = document.createElement('div');
+          card.className = 'supporter-card';
+          card.innerHTML = `<span>${s.name}</span><span class="amt">+${formatINR(s.amt)}</span>`;
+          listEl.prepend(card);
+        }, delay);
+        timers.push(t);
+      });
+
+      // Reveal Top Supporter at the end
+      const topDelay = 1800 + supporters.length * 1700 + 800;
+      if (topSupporter) {
+        timers.push(setTimeout(() => {
+          playVictorySound();
+          setExpression('top');
+          caption.textContent = 'Dil se shukriya aap sabhi ke support ke liye!';
+          document.getElementById('topName').textContent = topSupporter.name;
+          document.getElementById('topAmt').textContent = formatINR(topSupporter.amt);
+          topBox.classList.add('visible');
+        }, topDelay));
+      }
+
+      // Outro message
+      timers.push(setTimeout(() => {
+        setExpression('normal');
+        const nextDay = parseInt(document.getElementById('inDay').value || '1', 10) + 1;
+        caption.textContent = `Ek din Editing PC zaroor aayega • Milte hain Day ${nextDay} mein!`;
+      }, topDelay + 3500));
+    }
+
+    function toggleRecordMode() {
+      document.body.classList.toggle('record-mode');
+    }
+
+    // Press Spacebar to trigger animation smoothly during screen recording
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        startAnimation();
+      }
+    });
+  </script>
 </body>
 </html>
